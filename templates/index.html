@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кайфуй — туристическая фирма</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <h1>Кайфуй</h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="#tours">Туры</a>
+
+            {% if session.get("user_id") %}
+            {% if session.get("role") == "admin" %}
+                <a href="/admin">Админ-панель</a>
+            {% endif %}
+                <span>Привет, {{ session.get("full_name") }}!</span>
+                <a href="/my-bookings">Мои бронирования</a>
+                <a href="/logout">Выйти</a>
+            {% else %}
+                <a href="/login">Войти</a>
+                <a href="/register">Регистрация</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <h2>Открой мир вместе с нами!</h2>
+        <p>Подбери путешествие своей мечты</p>
+
+        <form action="/" method="GET" class="search-form">
+            <input
+                type="text"
+                name="search"
+                placeholder="Введите страну или название тура"
+                value="{{ search }}"
+            >
+            <button type="submit">Найти тур</button>
+        </form>
+    </div>
+</section>
+
+<main class="container" id="tours">
+    <h2 class="section-title">Популярные направления</h2>
+
+    <div class="tour-list">
+        {% for tour in tours %}
+        <div class="tour-card">
+            <div class="tour-info">
+                <span class="country">{{ tour.country }}</span>
+                <h3>{{ tour.name }}</h3>
+
+                <p>Город: {{ tour.city }}</p>
+                <p>Отель: {{ tour.hotel_name or 'Не указан' }}</p>
+                <p>Категория отеля: {{ tour.hotel_stars or '—' }} ★</p>
+                <p>Выезд: {{ tour.departure_date }}</p>
+                <p>Возвращение: {{ tour.return_date }}</p>
+                <p>Свободных мест: {{ tour.available_seats }}</p>
+
+                <div class="tour-bottom">
+                    <strong>{{ "%.0f"|format(tour.price) }} ₽</strong>
+                    <a href="{{ url_for('tour_detail', tour_id=tour.id) }}"
+                    class="booking-link">
+                        Подробнее
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <p>По вашему запросу туры не найдены.</p>
+        {% endfor %}
+    </div>
+</main>
+
+<footer>
+    <p>© 2026 Кайфуй — туристическая фирма</p>
+</footer>
+
+</body>
+</html>

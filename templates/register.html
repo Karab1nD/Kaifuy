@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация — Кайфуй</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <h1><a href="/">Кайфуй</a></h1>
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/login">Войти</a>
+        </nav>
+    </div>
+</header>
+
+<main class="auth-container">
+    <div class="auth-card">
+        <h2>Создание аккаунта</h2>
+        <p class="auth-description">Зарегистрируйтесь, чтобы бронировать путешествия.</p>
+
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <label>ФИО</label>
+            <input type="text" name="full_name" required>
+
+            <label>Электронная почта</label>
+            <input type="email" name="email" required>
+
+            <label>Телефон</label>
+            <input type="tel" name="phone">
+
+            <label>Пароль</label>
+            <input type="password" name="password" required>
+
+            <label>Повторите пароль</label>
+            <input type="password" name="password_confirm" required>
+
+            <button type="submit" class="auth-button">Зарегистрироваться</button>
+        </form>
+
+        <p class="auth-footer">
+            Уже есть аккаунт? <a href="/login">Войти</a>
+        </p>
+    </div>
+</main>
+
+</body>
+</html>

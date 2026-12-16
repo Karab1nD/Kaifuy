@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Администрирование — Кайфуй</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <h1><a href="/">Кайфуй</a></h1>
+        <nav>
+            <a href="/">На сайт</a>
+            <a href="/admin">Администрирование</a>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container admin-page">
+
+    <h2>Панель администратора</h2>
+    <p class="bookings-description">Управление туристическими турами</p>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="info-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <section class="admin-form">
+        {% if edit_tour %}
+            <h3>Редактирование тура</h3>
+            <form action="{{ url_for('edit_tour', tour_id=edit_tour.id) }}" method="POST">
+        {% else %}
+            <h3>Добавить новый тур</h3>
+            <form action="{{ url_for('add_tour') }}" method="POST">
+        {% endif %}
+
+            <label>Название тура</label>
+            <input type="text" name="name"
+                   value="{{ edit_tour.name if edit_tour else '' }}" required>
+
+            <label>Страна</label>
+            <input type="text" name="country"
+                   value="{{ edit_tour.country if edit_tour else '' }}" required>
+
+            <label>Город</label>
+            <input type="text" name="city"
+                   value="{{ edit_tour.city if edit_tour else '' }}" required>
+
+            <label>Отель</label>
+            <select name="hotel_id" required>
+                {% for hotel in hotels %}
+                    <option value="{{ hotel.id }}"
+                        {% if edit_tour and edit_tour.hotel_id == hotel.id %}selected{% endif %}>
+                        {{ hotel.name }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label>Дата выезда</label>
+            <input type="date" name="departure_date"
+                   value="{{ edit_tour.departure_date if edit_tour else '' }}" required>
+
+            <label>Дата возвращения</label>
+            <input type="date" name="return_date"
+                   value="{{ edit_tour.return_date if edit_tour else '' }}" required>
+
+            <label>Стоимость (руб.)</label>
+            <input type="number" name="price" min="1" step="1"
+                   value="{{ edit_tour.price if edit_tour else '' }}" required>
+
+            <label>Количество свободных мест</label>
+            <input type="number" name="available_seats" min="0"
+                   value="{{ edit_tour.available_seats if edit_tour else '' }}" required>
+
+            <button type="submit" class="auth-button">
+                {% if edit_tour %}Сохранить изменения{% else %}Добавить тур{% endif %}
+            </button>
+
+            {% if edit_tour %}
+                <a href="/admin" class="cancel-link">Отмена</a>
+            {% endif %}
+
+        </form>
+    </section>
+
+    <h3 class="admin-list-title">Существующие туры</h3>
+
+    <div class="admin-tours">
+        {% for tour in tours %}
+            <div class="admin-tour-card">
+                <div>
+                    <h4>{{ tour.name }}</h4>
+                    <p>{{ tour.country }}, {{ tour.city }}</p>
+                    <p>Отель: {{ tour.hotel_name or 'Не указан' }}</p>
+                    <p>Стоимость: {{ "%.0f"|format(tour.price) }} ₽</p>
+                    <p>Свободных мест: {{ tour.available_seats }}</p>
+                </div>
+
+                <div class="admin-actions">
+                    <a href="{{ url_for('edit_tour', tour_id=tour.id) }}"
+                       class="edit-button">Изменить</a>
+
+                    <form action="{{ url_for('delete_tour', tour_id=tour.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Удалить этот тур?')">
+                        <button type="submit" class="delete-button">
+                            Удалить
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <p>Туров пока нет.</p>
+        {% endfor %}
+    </div>
+
+</main>
+
+<!-- Управление бронированиями -->
+<section class="admin-section">
+
+    <h2>Бронирования пользователей</h2>
+
+    {% if bookings %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Клиент</th>
+                    <th>Тур</th>
+                    <th>Дата бронирования</th>
+                    <th>Стоимость</th>
+                    <th>Статус</th>
+                    <th>Действие</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.client_name }}</td>
+                    <td>{{ booking.tour_name }}</td>
+                    <td>{{ booking.booking_date }}</td>
+                    <td>{{ booking.total_price }} ₽</td>
+
+                    <td>{{ booking.status }}</td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('admin_bookings') }}">
+
+                            <input type="hidden"
+                                   name="booking_id"
+                                   value="{{ booking.id }}">
+
+                            <select name="status">
+                                <option value="Новая"
+                                    {% if booking.status == 'Новая' %}selected{% endif %}>
+                                    Новая
+                                </option>
+
+                                <option value="Подтверждена"
+                                    {% if booking.status == 'Подтверждена' %}selected{% endif %}>
+                                    Подтверждена
+                                </option>
+
+                                <option value="Отменена"
+                                    {% if booking.status == 'Отменена' %}selected{% endif %}>
+                                    Отменена
+                                </option>
+                            </select>
+
+                            <button type="submit">
+                                Сохранить
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>Пока бронирований нет.</p>
+
+    {% endif %}
+
+</section>
+
+</body>
+</html>

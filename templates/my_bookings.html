@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои бронирования — Кайфуй</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="container header-content">
+        <h1><a href="/">Кайфуй</a></h1>
+
+        <nav>
+            <a href="/">Главная</a>
+            <a href="/my-bookings">Мои бронирования</a>
+            <span>Привет, {{ session.get("full_name") }}!</span>
+            <a href="/logout">Выйти</a>
+        </nav>
+    </div>
+</header>
+
+<main class="container bookings-page">
+
+    <h2>Мои бронирования</h2>
+    <p class="bookings-description">
+        Здесь отображаются все туры, которые вы забронировали.
+    </p>
+
+    {% if bookings %}
+
+        <div class="bookings-list">
+
+            {% for booking in bookings %}
+
+                <div class="booking-card">
+
+                    <div class="booking-card-header">
+                        <div>
+                            <span class="booking-number">
+                                Бронирование №{{ booking.booking_id }}
+                            </span>
+                            <h3>{{ booking.tour_name }}</h3>
+                        </div>
+
+                        <span class="booking-status">
+                            {{ booking.status }}
+                        </span>
+                    </div>
+
+                    <div class="booking-info">
+                        <p>
+                            <strong>Страна:</strong>
+                            {{ booking.country }}
+                        </p>
+
+                        <p>
+                            <strong>Город:</strong>
+                            {{ booking.city }}
+                        </p>
+
+                        <p>
+                            <strong>Отель:</strong>
+                            {{ booking.hotel_name or 'Не указан' }}
+                        </p>
+
+                        <p>
+                            <strong>Дата выезда:</strong>
+                            {{ booking.departure_date }}
+                        </p>
+
+                        <p>
+                            <strong>Дата возвращения:</strong>
+                            {{ booking.return_date }}
+                        </p>
+
+                        <p>
+                            <strong>Турист:</strong>
+                            {{ booking.tourist_name or 'Не указан' }}
+                        </p>
+
+                        <p>
+                            <strong>Дата бронирования:</strong>
+                            {{ booking.booking_date }}
+                        </p>
+                    </div>
+
+                    <div class="booking-card-footer">
+                        <strong>
+                            {{ "%.0f"|format(booking.total_price) }} ₽
+                        </strong>
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-bookings">
+            <h3>У вас пока нет бронирований</h3>
+            <p>Самое время выбрать направление для путешествия!</p>
+            <a href="/" class="booking-link">Посмотреть туры</a>
+        </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    <p>© 2026 Кайфуй — туристическая фирма</p>
+</footer>
+
+</body>
+</html>
