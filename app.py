@@ -905,33 +905,9 @@ def admin_bookings():
     if not is_admin():
         return redirect(url_for("index"))
 
-    connection = get_db_connection()
-
-    bookings = connection.execute("""
-        SELECT
-            bookings.id AS booking_id,
-            bookings.booking_date,
-            bookings.total_price,
-            bookings.status,
-            users.full_name AS user_name,
-            users.email AS user_email,
-            tours.name AS tour_name,
-            tours.country,
-            tours.city,
-            tourists.full_name AS tourist_name
-        FROM bookings
-        JOIN users ON bookings.user_id = users.id
-        JOIN tours ON bookings.tour_id = tours.id
-        LEFT JOIN tourists ON bookings.id = tourists.booking_id
-        ORDER BY bookings.id DESC
-    """).fetchall()
-
-    connection.close()
-
-    return render_template(
-        "admin_bookings.html",
-        bookings=bookings
-    )
+    # Используем существующую административную панель.
+    # Отдельный шаблон admin_bookings.html не требуется.
+    return redirect(url_for("admin_panel"))
 
 
 # Изменение статуса бронирования
@@ -945,7 +921,7 @@ def update_booking_status(booking_id):
 
     if new_status not in allowed_statuses:
         flash("Выбран неизвестный статус.")
-        return redirect(url_for("admin_bookings"))
+        return redirect(url_for("admin_panel"))
 
     connection = get_db_connection()
 
@@ -957,7 +933,7 @@ def update_booking_status(booking_id):
     if booking is None:
         connection.close()
         flash("Бронирование не найдено.")
-        return redirect(url_for("admin_bookings"))
+        return redirect(url_for("admin_panel"))
 
     connection.execute(
         "UPDATE bookings SET status = ? WHERE id = ?",
@@ -968,7 +944,7 @@ def update_booking_status(booking_id):
     connection.close()
 
     flash("Статус бронирования обновлён.")
-    return redirect(url_for("admin_bookings"))
+    return redirect(url_for("admin_panel"))
 
 
 # Запуск приложения

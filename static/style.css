@@ -9,7 +9,10 @@ body {
     font-family: Arial, sans-serif;
     background: #f5f7fa;
     color: #263445;
-    padding-bottom: 75px;
+
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .container {
@@ -200,11 +203,9 @@ button:hover {
 /* Нижняя панель */
 
 footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
+    position: static;
     width: 100%;
-    z-index: 100;
+    margin-top: auto;
     background: #263445;
     color: white;
     text-align: center;
