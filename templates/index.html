@@ -17,9 +17,10 @@
             <a href="#tours">Туры</a>
 
             {% if session.get("user_id") %}
-            {% if session.get("role") == "admin" %}
-                <a href="/admin">Админ-панель</a>
-            {% endif %}
+                {% if session.get("role") == "admin" %}
+                    <a href="/admin">Админ-панель</a>
+                {% endif %}
+
                 <span>Привет, {{ session.get("full_name") }}!</span>
                 <a href="/my-bookings">Мои бронирования</a>
                 <a href="/logout">Выйти</a>
@@ -43,41 +44,170 @@
                 placeholder="Введите страну или название тура"
                 value="{{ search }}"
             >
+
             <button type="submit">Найти тур</button>
         </form>
     </div>
 </section>
 
 <main class="container" id="tours">
+
     <h2 class="section-title">Популярные направления</h2>
 
-    <div class="tour-list">
-        {% for tour in tours %}
-        <div class="tour-card">
-            <div class="tour-info">
-                <span class="country">{{ tour.country }}</span>
-                <h3>{{ tour.name }}</h3>
+    <section class="filter-section">
+        <h3>Фильтры туров</h3>
 
-                <p>Город: {{ tour.city }}</p>
-                <p>Отель: {{ tour.hotel_name or 'Не указан' }}</p>
-                <p>Категория отеля: {{ tour.hotel_stars or '—' }} ★</p>
-                <p>Выезд: {{ tour.departure_date }}</p>
-                <p>Возвращение: {{ tour.return_date }}</p>
-                <p>Свободных мест: {{ tour.available_seats }}</p>
+        <form action="/" method="GET" class="filter-form">
 
-                <div class="tour-bottom">
-                    <strong>{{ "%.0f"|format(tour.price) }} ₽</strong>
-                    <a href="{{ url_for('tour_detail', tour_id=tour.id) }}"
-                    class="booking-link">
-                        Подробнее
-                    </a>
-                </div>
+            <div class="filter-field">
+                <label>Страна</label>
+                <select name="country">
+                    <option value="">Все страны</option>
+
+                    {% for item in countries %}
+                        <option value="{{ item.country }}"
+                            {% if selected_country == item.country %}selected{% endif %}>
+                            {{ item.country }}
+                        </option>
+                    {% endfor %}
+                </select>
             </div>
-        </div>
+
+            <div class="filter-field">
+                <label>Город</label>
+                <select name="city">
+                    <option value="">Все города</option>
+
+                    {% for item in cities %}
+                        <option value="{{ item.city }}"
+                            {% if selected_city == item.city %}selected{% endif %}>
+                            {{ item.city }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-field">
+                <label>Цена от (руб.)</label>
+                <input
+                    type="number"
+                    name="min_price"
+                    min="0"
+                    placeholder="Минимум"
+                    value="{{ min_price }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label>Цена до (руб.)</label>
+                <input
+                    type="number"
+                    name="max_price"
+                    min="0"
+                    placeholder="Максимум"
+                    value="{{ max_price }}"
+                >
+            </div>
+
+            <div class="filter-field">
+                <label>Наличие мест</label>
+                <select name="availability">
+                    <option value="">Все туры</option>
+
+                    <option value="available"
+                        {% if availability == 'available' %}selected{% endif %}>
+                        Есть свободные места
+                    </option>
+
+                    <option value="unavailable"
+                        {% if availability == 'unavailable' %}selected{% endif %}>
+                        Нет свободных мест
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit">Применить фильтры</button>
+
+            <a href="/" class="reset-filter">Сбросить</a>
+
+        </form>
+    </section>
+
+    <p class="results-count">
+        Найдено туров: {{ tours|length }}
+    </p>
+
+    <div class="tour-list">
+
+        {% for tour in tours %}
+
+            <div class="tour-card">
+
+                {% if tour.image %}
+                    <div class="tour-image">
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ tour.image) }}"
+                            alt="{{ tour.name }}"
+                        >
+                    </div>
+                {% endif %}
+
+                <div class="tour-info">
+
+                    <span class="country">{{ tour.country }}</span>
+
+                    <h3>{{ tour.name }}</h3>
+
+                    <p>Город: {{ tour.city }}</p>
+
+                    <p>Отель: {{ tour.hotel_name or 'Не указан' }}</p>
+
+                    <p>
+                        Категория отеля:
+                        {{ tour.hotel_stars or '—' }} ★
+                    </p>
+
+                    <p>Выезд: {{ tour.departure_date }}</p>
+
+                    <p>Возвращение: {{ tour.return_date }}</p>
+
+                    <p>
+                        Свободных мест: {{ tour.available_seats }}
+                    </p>
+
+                    {% if tour.description %}
+                        <p class="tour-description">
+                            {{ tour.description }}
+                        </p>
+                    {% endif %}
+
+                    <div class="tour-bottom">
+
+                        <strong>
+                            {{ "%.0f"|format(tour.price) }} ₽
+                        </strong>
+
+                        <a
+                            href="{{ url_for('tour_detail', tour_id=tour.id) }}"
+                            class="booking-link"
+                        >
+                            Подробнее
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         {% else %}
-        <p>По вашему запросу туры не найдены.</p>
+
+            <p>По выбранным параметрам туры не найдены.</p>
+
         {% endfor %}
+
     </div>
+
 </main>
 
 <footer>

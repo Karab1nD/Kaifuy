@@ -12,17 +12,24 @@
 <header>
     <div class="container header-content">
         <h1><a href="/">Кайфуй</a></h1>
+
         <nav>
             <a href="/">Главная</a>
+
             {% if session.get("user_id") %}
-            {% if session.get("role") == "admin" %}
-                <a href="/admin">Админ-панель</a>
-            {% endif %}
+
+                {% if session.get("role") == "admin" %}
+                    <a href="/admin">Админ-панель</a>
+                {% endif %}
+
                 <span>Привет, {{ session.get("full_name") }}!</span>
                 <a href="/logout">Выйти</a>
+
             {% else %}
+
                 <a href="/login">Войти</a>
                 <a href="/register">Регистрация</a>
+
             {% endif %}
         </nav>
     </div>
@@ -33,19 +40,65 @@
     <a href="/" class="back-link">← Вернуться к турам</a>
 
     <div class="tour-detail-card">
+
         <span class="country">{{ tour.country }}</span>
 
         <h2>{{ tour.name }}</h2>
 
         <p class="tour-city">{{ tour.city }}</p>
 
+        <!-- Фотография тура -->
+        {% if tour.image %}
+            <div class="tour-detail-image">
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ tour.image) }}"
+                    alt="{{ tour.name }}"
+                    style="width: 100%; max-height: 450px; object-fit: cover; border-radius: 12px;"
+                >
+            </div>
+        {% endif %}
+
+        <!-- Описание тура -->
+        {% if tour.description %}
+            <div class="tour-description">
+                <h3>Описание тура</h3>
+                <p>{{ tour.description }}</p>
+            </div>
+        {% endif %}
+
+        <!-- Информация о туре -->
         <div class="tour-details">
-            <p><strong>Отель:</strong> {{ tour.hotel_name or 'Не указан' }}</p>
-            <p><strong>Категория:</strong> {{ tour.hotel_stars or '—' }} ★</p>
-            <p><strong>Описание отеля:</strong> {{ tour.hotel_description or 'Описание отсутствует' }}</p>
-            <p><strong>Дата выезда:</strong> {{ tour.departure_date }}</p>
-            <p><strong>Дата возвращения:</strong> {{ tour.return_date }}</p>
-            <p><strong>Свободные места:</strong> {{ tour.available_seats }}</p>
+
+            <p>
+                <strong>Отель:</strong>
+                {{ tour.hotel_name or 'Не указан' }}
+            </p>
+
+            <p>
+                <strong>Категория:</strong>
+                {{ tour.hotel_stars or '—' }} ★
+            </p>
+
+            <p>
+                <strong>Описание отеля:</strong>
+                {{ tour.hotel_description or 'Описание отсутствует' }}
+            </p>
+
+            <p>
+                <strong>Дата выезда:</strong>
+                {{ tour.departure_date }}
+            </p>
+
+            <p>
+                <strong>Дата возвращения:</strong>
+                {{ tour.return_date }}
+            </p>
+
+            <p>
+                <strong>Свободные места:</strong>
+                {{ tour.available_seats }}
+            </p>
+
         </div>
 
         <div class="tour-price">
@@ -57,7 +110,9 @@
             {% if session.get("user_id") %}
 
                 <div class="booking-form">
+
                     <h3>Оформление бронирования</h3>
+
                     <p>Укажите данные туриста для оформления поездки.</p>
 
                     {% with messages = get_flashed_messages() %}
@@ -68,38 +123,65 @@
                         {% endif %}
                     {% endwith %}
 
-                    <form action="{{ url_for('book_tour', tour_id=tour.id) }}" method="POST">
+                    <form
+                        action="{{ url_for('book_tour', tour_id=tour.id) }}"
+                        method="POST"
+                    >
 
                         <label>ФИО туриста</label>
-                        <input type="text" name="full_name" required>
+                        <input
+                            type="text"
+                            name="full_name"
+                            required
+                        >
 
                         <label>Дата рождения</label>
-                        <input type="date" name="birth_date" required>
+                        <input
+                            type="date"
+                            name="birth_date"
+                            required
+                        >
 
                         <label>Номер паспорта</label>
-                        <input type="text" name="passport_number" required>
+                        <input
+                            type="text"
+                            name="passport_number"
+                            required
+                        >
 
                         <label>Срок действия паспорта</label>
-                        <input type="date" name="passport_expiry" required>
+                        <input
+                            type="date"
+                            name="passport_expiry"
+                            required
+                        >
 
                         <button type="submit" class="auth-button">
                             Забронировать тур
                         </button>
 
                     </form>
+
                 </div>
 
             {% else %}
 
                 <div class="login-notice">
+
                     <p>Чтобы забронировать тур, необходимо войти в аккаунт.</p>
-                    <a href="/login" class="booking-link">Войти в аккаунт</a>
+
+                    <a href="/login" class="booking-link">
+                        Войти в аккаунт
+                    </a>
+
                 </div>
 
             {% endif %}
 
         {% else %}
+
             <p class="error-message">Свободных мест нет.</p>
+
         {% endif %}
 
     </div>
